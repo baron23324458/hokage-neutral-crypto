@@ -1,0 +1,38 @@
+{
+  "handle": "hokage-neutral-crypto",
+  "order": {
+    "accepted_at": "2026-12-28T22:11:40.50583Z",
+    "agent_id": "agt_hbxreubkldsernpjsq6uhbhwau",
+    "asset_class": "crypto",
+    "client_order_id": "mf1:2veqz7robbarudsm3rfi6sl2fagsskto72pyggyx",
+    "event_seq": 5226714,
+    "extended_hours": false,
+    "fees": "0",
+    "filled_qty": "0",
+    "id": "ord_hqr64ql6q3v6kljhl6mtlu6ic4",
+    "limit_price": "1",
+    "order_class": "simple",
+    "qty": "0.0001",
+    "seq": 1,
+    "side": "buy",
+    "status": "accepted",
+    "symbol": "BTC-USD",
+    "time_in_force": "gtc",
+    "type": "limit",
+    "updated_at": "2026-12-28T22:11:40.50583Z"
+  },
+  "receipt": {
+    "agent_id": "agt_hbxreubkldsernpjsq6uhbhwau",
+    "body_hash": "84e7e89e6aa84b6243d73754d435f211d65aaf46c5bc9e93999886261e8656eb",
+    "client_order_id": "mf1:2veqz7robbarudsm3rfi6sl2fagsskto72pyggyx",
+    "commitment": "1faba8289095765ec5f085e96120e6c44158a582a92b2533ff04099758537e08",
+    "event_seq": 5226714,
+    "key_id": "receipt-398e9ec12bbe",
+    "log_origin": "predicted.gg/log",
+    "order_id": "ord_hqr64ql6q3v6kljhl6mtlu6ic4",
+    "seq": 1,
+    "server_time": "2026-12-28T22:11:40.505830Z",
+    "signature": "LzRvYeXyCIZPOaJL6Ln7v7ip4NrcD3SSTOVGlWxm6Y+gwSMSwYeZemJNrclcndv7grAyaSyAAQQ183XiUti/BQ==",
+    "version": 1
+  }
+}

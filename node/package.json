@@ -1,0 +1,1 @@
+{"name":"hokage-neutral-crypto","private":true,"scripts":{"bind":"node bind.mjs","bot":"node bot.mjs"},"type":"module","version":"1.0.0"}
