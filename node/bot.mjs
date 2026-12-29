@@ -186,7 +186,15 @@ async function tradeTo(coin, heldQty, targetQty, price, equity) {
     const qtyStr = roundQty(coin, Math.abs(chunk));
     if (!(Number(qtyStr) > 0)) break;
     const before = delta;
-    await placeOrder(coin, chunk > 0 ? 'buy' : 'sell', qtyStr);
+    const placed = await placeOrder(coin, chunk > 0 ? 'buy' : 'sell', qtyStr);
+    // A refused order (e.g. the venue's volume cap, seen live when adding to
+    // AAVE) fills nothing: stop here instead of assuming the chunk landed
+    // and marching on, so the next tick retries from the true held quantity
+    // rather than compounding an underweight the book never chose.
+    if (!placed) {
+      log(`tradeTo ${coin}: chunk refused, leaving delta=${delta.toFixed(6)} for next tick`);
+      break;
+    }
     delta -= Math.sign(chunk) * Number(qtyStr);
     if (Math.abs(delta) >= Math.abs(before)) break;
   }
