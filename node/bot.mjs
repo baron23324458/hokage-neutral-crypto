@@ -264,7 +264,12 @@ async function cycle() {
     const info = data.get(c);
     return a + (info ? Math.abs((held.get(`${c}-PERP.HYPERLIQUID`) || 0) * info.price) / equity : 0);
   }, 0);
-  const needRebalance = state.lastRebalanceDay !== today || heldGross < grossTarget * 0.65;
+  // Top up intraday when fills fell well short of target gross. Seen live on
+  // 2026-12-29: the venue volume cap refused later AAVE chunks during the
+  // daily rebalance, leaving gross at 1.56x vs the 1.8x target for the whole
+  // day. The cap is a last-minute window, so a later tick can complete the
+  // book; the 4%-of-equity no-trade band below keeps this from churning.
+  const needRebalance = state.lastRebalanceDay !== today || heldGross < grossTarget * 0.9;
   log(`scores ${[...data.entries()].sort((a, b) => b[1].score - a[1].score).map(([c, d]) => `${c}:${d.score.toFixed(2)}`).join(' ')} heldGross=${heldGross.toFixed(2)} rebalance=${needRebalance}`);
   if (!needRebalance) return;
 
