@@ -258,6 +258,15 @@ async function cycle() {
     return;
   }
 
+  // Skip the Hyperliquid fetch entirely once today's rebalance is done and
+  // the last verified gross was at target: intraday price drift moves gross
+  // only slightly, and fetching 9 coins of candles every 30-minute tick was
+  // drawing HTTP 429s (2026-12-30, three ticks in a row) that also blocked
+  // the top-up check. Bracket/lock checks above never need market data.
+  if (state.lastRebalanceDay === today && (state.lastHeldGross || 0) >= grossTarget * 0.9) {
+    log(`already rebalanced today, lastHeldGross=${state.lastHeldGross.toFixed(2)}; skipping market data fetch`);
+    return;
+  }
   const data = await marketData();
   const weights = targetWeights(data, grossTarget);
   const heldGross = COINS.reduce((a, c) => {
@@ -270,6 +279,7 @@ async function cycle() {
   // day. The cap is a last-minute window, so a later tick can complete the
   // book; the 4%-of-equity no-trade band below keeps this from churning.
   const needRebalance = state.lastRebalanceDay !== today || heldGross < grossTarget * 0.9;
+  state.lastHeldGross = heldGross; saveState();
   log(`scores ${[...data.entries()].sort((a, b) => b[1].score - a[1].score).map(([c, d]) => `${c}:${d.score.toFixed(2)}`).join(' ')} heldGross=${heldGross.toFixed(2)} rebalance=${needRebalance}`);
   if (!needRebalance) return;
 
