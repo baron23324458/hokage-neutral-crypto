@@ -33,7 +33,7 @@
 
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 
-const COINS = ['BTC', 'ETH', 'SOL', 'HYPE', 'XRP', 'NEAR', 'ZEC', 'AAVE', 'DOGE'];
+const COINS = ['BTC', 'ETH', 'SOL', 'HYPE', 'XRP', 'NEAR', 'ZEC', 'AAVE']; // DOGE delisted close-only on venue 2027-01-01
 const QTY_STEP = { BTC: 0.00001, ETH: 0.0001, SOL: 0.01, HYPE: 0.01, XRP: 1, NEAR: 0.1, ZEC: 0.01, AAVE: 0.01, DOGE: 1 };
 // Final-push lottery parameters (Baron decision 2027-01-01, option B):
 // after week-locking +10.30% at rank ~67, the top-10 threshold (MPPM 26.4,
@@ -53,7 +53,7 @@ const WEEK_FLOOR = 0;
 const baseUrl = (process.env.PREDICTED_API_URL || process.env.CT_API_URL || 'https://api.predicted.gg').replace(/\/+$/, '');
 const apiKey = process.env.CT_API_KEY?.trim();
 const commit8 = (process.env.RACE_COMMIT8 || '').trim().toLowerCase();
-const grossTarget = Math.min(8, Math.max(0.2, Number(process.env.GROSS_EXPOSURE || '7')));
+const grossTarget = Math.min(8, Math.max(0.2, Number(process.env.GROSS_EXPOSURE || '4.8')));
 const raceEnd = Date.parse(process.env.RACE_END_ISO || '2027-01-04T21:54:00Z');
 const dryRun = process.env.DRY_RUN === '1';
 const stateFile = process.env.BOT_STATE_FILE || new URL('../bot-state.json', import.meta.url).pathname;
