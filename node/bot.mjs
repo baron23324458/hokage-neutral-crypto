@@ -35,19 +35,25 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 
 const COINS = ['BTC', 'ETH', 'SOL', 'HYPE', 'XRP', 'NEAR', 'ZEC', 'AAVE', 'DOGE'];
 const QTY_STEP = { BTC: 0.00001, ETH: 0.0001, SOL: 0.01, HYPE: 0.01, XRP: 1, NEAR: 0.1, ZEC: 0.01, AAVE: 0.01, DOGE: 1 };
-const TOP_K = 2;
-const PER_NAME_CAP = 0.55;
+// Final-push lottery parameters (Baron decision 2027-01-01, option B):
+// after week-locking +10.30% at rank ~67, the top-10 threshold (MPPM 26.4,
+// return ~+90%) is unreachable with the diversified book, so the remaining
+// race is one concentrated strongest-vs-weakest pair at gross ~7x, target
+// cumulative +90%, hard floor cumulative 0% (flatten and lock). Daily
+// brackets are disabled so a single day cannot bank/stop the lottery early.
+const TOP_K = 1;
+const PER_NAME_CAP = 4;
 const MIN_TRADE_FRAC = 0.04;
 const MAX_ORDER_FRAC = 0.22;
-const DAY_TAKE_PROFIT = 0.03;
-const DAY_STOP = -0.025;
-const WEEK_LOCK = 0.10;
-const WEEK_FLOOR = -0.08;
+const DAY_TAKE_PROFIT = 10;
+const DAY_STOP = -10;
+const WEEK_LOCK = 0.90;
+const WEEK_FLOOR = 0;
 
 const baseUrl = (process.env.PREDICTED_API_URL || process.env.CT_API_URL || 'https://api.predicted.gg').replace(/\/+$/, '');
 const apiKey = process.env.CT_API_KEY?.trim();
 const commit8 = (process.env.RACE_COMMIT8 || '').trim().toLowerCase();
-const grossTarget = Math.min(3, Math.max(0.2, Number(process.env.GROSS_EXPOSURE || '1.8')));
+const grossTarget = Math.min(8, Math.max(0.2, Number(process.env.GROSS_EXPOSURE || '7')));
 const raceEnd = Date.parse(process.env.RACE_END_ISO || '2027-01-04T21:54:00Z');
 const dryRun = process.env.DRY_RUN === '1';
 const stateFile = process.env.BOT_STATE_FILE || new URL('../bot-state.json', import.meta.url).pathname;
@@ -180,7 +186,7 @@ async function tradeTo(coin, heldQty, targetQty, price, equity) {
   let delta = targetQty - heldQty;
   const maxChunkQty = (MAX_ORDER_FRAC * equity) / price;
   let guard = 0;
-  while (Math.abs(delta) * price >= 50 && guard < 8) {
+  while (Math.abs(delta) * price >= 50 && guard < 24) {
     guard += 1;
     const chunk = Math.sign(delta) * Math.min(Math.abs(delta), maxChunkQty);
     const qtyStr = roundQty(coin, Math.abs(chunk));
